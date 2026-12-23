@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-titulo: 'Plus Jakarta Sans Variable', 'Inter Variable', sans-serif;
+  --color-noche: #0f172a;
+  --color-marino: #1b365d;
+  --color-marino-claro: #2b4f82;
+  --color-esmeralda: #059669;
+  --color-ambar: #d97706;
+  --color-carmesi: #dc2626;
+  --color-fondo: #f8fafc;
+  --shadow-tarjeta: 0 1px 2px rgb(15 23 42 / 0.05), 0 6px 20px -8px rgb(15 23 42 / 0.12);
+  --animate-aparecer: aparecer 0.25s ease-out;
+  --animate-deslizar: deslizar 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  --animate-subir: subir 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes subir {
+    from { transform: translateY(100%); }
+  }
+  @keyframes deslizar {
+    from { opacity: 0; transform: translateX(32px); }
+  }
+}
+
+@layer base {
+  body { @apply bg-fondo text-slate-800 antialiased; }
+  h1, h2, h3 { @apply font-titulo; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-marino-claro); outline-offset: 2px; }
+}
+
+@layer components {
+  .control {
+    @apply h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-800 shadow-xs transition-colors
+      hover:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500;
+  }
+  .deslizador { @apply h-2 w-full cursor-pointer accent-esmeralda; }
+}
+
+/* --- Leaflet --- */
+.leaflet-container { font-family: var(--font-sans); background: #e8edf3; z-index: 0; }
+.leaflet-tooltip { border: 0; border-radius: 8px; box-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.35); padding: 8px 10px; color: #1e293b; }
+.leaflet-heatmap-layer { opacity: 0.75; }
+.marca { display: grid; place-items: center; box-sizing: border-box; border: 2px solid #fff; box-shadow: 0 2px 8px rgb(15 23 42 / 0.4); }
+.marca svg { width: 62%; height: 62%; }
+.marca-agencia { background: #1b365d; color: #fff; border-radius: 8px; }
+.marca-prospecto { background: #0f172a; border-radius: 50% 50% 50% 0; rotate: -45deg; }
+.marca-prospecto::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
+.marca-prospecto.nuevo { background: #dc2626; animation: rebote 0.7s ease-out 3; }
+.marca-prospecto.arrastrable { background: #047857; }
+.marca-prospecto.arrastrable::after { width: 10px; height: 10px; }
+.marca-parada { border-radius: 50%; color: #fff; font: 700 12px var(--font-sans); }
+.marca-oficial { position: relative; width: 36px; height: 36px; background: #0f172a; color: #fff; border-radius: 50%; font: 700 12px var(--font-sans); }
+.marca-oficial.elegido { background: #047857; }
+.marca-oficial.activo::before {
+  content: ''; position: absolute; inset: -9px; border-radius: 50%; background: #05966966; z-index: -1;
+  animation: pulso 1.8s ease-out infinite;
+}
+/* El marcador se desliza entre lecturas GPS; durante el zoom debe seguir al mapa sin retraso. */
+.leaflet-container:not(.en-zoom) .capa-oficial { transition: transform 0.9s linear; }
+/* En la vista regional los marcadores se reducen para no tapar el calor. */
+.lejos .marca-agencia, .lejos .marca-prospecto, .lejos .marca-oficial { scale: 0.6; }
+@keyframes rebote { 0% { scale: 0.3; } 50% { scale: 1.5; } 100% { scale: 1; } }
+@keyframes pulso { from { scale: 0.7; opacity: 0.9; } to { scale: 1.5; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
